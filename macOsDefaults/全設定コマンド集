@@ -1,0 +1,169 @@
+ご指摘ありがとうございます。添付された`default.plist`ファイルには、前回の出力で「ユーザーによるカスタマイズが難しい」または「システム内部設定」と判断して除外した、より技術的なキーや、他のアプリケーションの設定も含まれています。
+
+ユーザーのご要望に基づき、**ファイルに記載されているすべてのドメインと設定可能なキー**を極力漏らさず抽出し、アプリケーション（ドメイン）ごとに、ご指定の「`defaults write ...`」形式で完全に再構築しました。
+
+-----
+
+# 📝 添付ファイル `default.plist` から抽出された全設定コマンド集
+
+## 1\. グローバル設定 (`Apple Global Domain`, `NSGlobalDomain`)
+
+macOS全体の外観、言語、入力、システム動作に関する設定です。
+
+### コマンド一覧
+
+| 目的 | コマンド（コピーして実行） |
+| :--- | :--- |
+| **外観モードをダーク（Dark）に設定する** | `defaults write "Apple Global Domain" AppleInterfaceStyle -string Dark` |
+| **アンチエイリアス処理の閾値を設定する** (`4`に設定) | `defaults write "Apple Global Domain" AppleAntiAliasingThreshold -int 4` |
+| **ウィンドウを最小化するアニメーションを「高速（fast）」に設定する** | `defaults write "Apple Global Domain" AppleResizeAnimationMode -string "fast"` |
+| **タイトルバーのダブルクリックでウィンドウを最小化しない** | `defaults write "Apple Global Domain" AppleMiniaturizeOnDoubleClick -bool false` |
+| **スクロールバーをクリックした際の動作を「ページ送り」にする** | `defaults write "Apple Global Domain" AppleScrollerPagingBehavior -bool true` |
+| **ウィンドウの影の透明度を設定する** (`0.81`に設定) | `defaults write "Apple Global Domain" AppleWindowShadowAlpha -float 0.81` |
+| **マウスのスクロール方向を自然な（ナチュラル）スクロールに設定する** | `defaults write "Apple Global Domain" com.apple.swipescrolldirection -bool true` |
+| **文頭の自動大文字化を有効にする** | `defaults write "Apple Global Domain" NSAutomaticCapitalizationEnabled -bool true` |
+| **スペース2回入力でピリオドを自動挿入する機能を有効にする** | `defaults write "Apple Global Domain" NSAutomaticPeriodSubstitutionEnabled -bool true` |
+| **ダブルクォートのスタイルを設定する** (例: スマートクォートを使用) | `defaults write "Apple Global Domain" KB_DoubleQuoteOption -string "\\U201cabc\\U201d"` |
+| **シングルクォートのスタイルを設定する** (例: スマートクォートを使用) | `defaults write "Apple Global Domain" KB_SingleQuoteOption -string "\\U2018abc\\U2019"` |
+| **スペルチェック言語の自動設定を有効にする** | `defaults write "Apple Global Domain" KB_SpellingLanguage -dict KB_SpellingLanguageIsAutomatic -int 1` |
+| **システム言語を設定する** (例: 日本語) | `defaults write "Apple Global Domain" AppleLanguages -array "ja-JP"` |
+| **システムロケール（地域）を設定する** (例: 日本) | `defaults write "Apple Global Domain" AppleLocale -string "ja_JP"` |
+| **ウィンドウ状態の保持を設定する** (`NSQuitAlwaysKeepsWindows`が`0`で無効) | `defaults write "Apple Global Domain" NSQuitAlwaysKeepsWindows -int 0` |
+
+### 設定の適用
+
+グローバル設定の多くは、**ログアウト・再ログイン**、または主要プロセスの再起動で反映されます。
+
+```bash
+# Finder, Dock, メニューバーの再起動
+killall Finder
+killall Dock
+killall SystemUIServer
+```
+
+-----
+
+## 2\. 旧グローバル設定 (`.GlobalPreferences_m`)
+
+古いバージョンで使われるグローバル設定の一部です。
+
+### コマンド一覧
+
+| 目的 | コマンド（コピーして実行） |
+| :--- | :--- |
+| **システム優先言語を設定する** | `defaults write .GlobalPreferences_m AppleLanguages -array "ja-JP"` |
+| **ロケールを設定する** | `defaults write .GlobalPreferences_m AppleLocale -string "ja_JP"` |
+
+### 設定の適用
+
+```bash
+# ログアウト・再ログインが必要です
+```
+
+-----
+
+## 3\. Finder関連の設定 (`com.apple.finder`, `com.apple.finder.QuickAction`)
+
+Finderの表示方法やQuick Actionに関する設定です。
+
+### コマンド一覧
+
+| 目的 | コマンド（コピーして実行） |
+| :--- | :--- |
+| **Finderのデフォルト表示を「リスト表示 (Nlsv)」にする** | `defaults write com.apple.finder FXPreferredViewStyle -string "Nlsv"` |
+| **新しいFinderウィンドウの初期場所をデスクトップに設定する** | `defaults write com.apple.finder NewWindowTarget -string "PfDe"` |
+| **Quick Action: マークアップを有効にする** | `defaults write com.apple.finder.QuickAction "APPEXTENSION-com.apple.finder.MarkupQuickAction" -int 1` |
+| **Quick Action: トリミングを有効にする** | `defaults write com.apple.finder.QuickAction "APPEXTENSION-com.apple.finder.TrimQuickAction" -int 2` |
+| **Quick Action: 回転を無効にする** | `defaults write com.apple.finder.QuickAction "APPEXTENSION-com.apple.finder.RotateQuickAction" -int 0` |
+
+### 設定の適用
+
+設定変更を反映するには、Finderを再起動します。
+
+```bash
+killall Finder
+```
+
+-----
+
+## 4\. Dock関連の設定 (`com.apple.dock`)
+
+Dockのサイズや拡大効果に関する設定です。
+
+### コマンド一覧
+
+| 目的 | コマンド（コピーして実行） |
+| :--- | :--- |
+| **Dockのアイコンサイズを設定する** (例: 36ピクセル) | `defaults write com.apple.dock tilesize -int 36` |
+| **Dockのアイコンを拡大しない** | `defaults write com.apple.dock magnification -bool false` |
+
+### 設定の適用
+
+設定変更を反映するには、Dockを再起動します。
+
+```bash
+killall Dock
+```
+
+-----
+
+## 5\. メニューバーの時計設定 (`com.apple.menuextra.clock`)
+
+メニューバーの時計表示に関する設定です。
+
+### コマンド一覧
+
+| 目的 | コマンド（コピーして実行） |
+| :--- | :--- |
+| **時計にAM/PM表示（午前/午後）を含める** | `defaults write com.apple.menuextra.clock ShowAMPM -bool true` |
+| **時計に日付を表示しない** | `defaults write com.apple.menuextra.clock ShowDate -bool false` |
+| **時計に曜日を表示する** | `defaults write com.apple.menuextra.clock ShowDayOfWeek -bool true` |
+
+### 設定の適用
+
+設定変更を反映するには、メニューバーを管理するプロセスを再起動します。
+
+```bash
+killall SystemUIServer
+```
+
+-----
+
+## 6\. マウス/トラックパッド設定 (`com.apple.AppleMultitouch...`)
+
+ポインティングデバイスの操作に関する設定です。
+
+### コマンド一覧
+
+| 目的 | コマンド（コピーして実行） |
+| :--- | :--- |
+| **マウスの横スクロールを有効にする** | `defaults write com.apple.AppleMultitouchMouse MouseHorizontalScroll -bool true` |
+| **トラックパッドのタップ操作を「クリック」として有効にする** | `defaults write com.apple.AppleMultitouchTrackpad Clicking -bool true` |
+| **トラックパッドの3本指ドラッグを無効にする** | `defaults write com.apple.AppleMultitouchTrackpad TrackpadThreeFingerDrag -bool false` |
+
+### 設定の適用
+
+これらの設定は通常、実行後すぐに反映されます。反映されない場合は**ログアウト・再ログイン**を試みてください。
+
+-----
+
+## 7\. その他アプリケーションの個別設定
+
+`default.plist`ファイルに記録されていたその他の設定です。
+
+### コマンド一覧
+
+| ドメイン | 目的 | コマンド（コピーして実行） |
+| :--- | :--- | :--- |
+| **`com.apple.Terminal`** | **ウィンドウのボーダー（枠線）の幅を1ピクセルに設定する** | `defaults write com.apple.Terminal ShowTitlebarBorders -bool true` |
+| **`com.apple.systemuiserver`** | **Spotlightのアイコンメニューを有効にする** | `defaults write com.apple.systemuiserver "NSStatusItem Visible com.apple.menuextra.spotlight" -bool true` |
+| **`us.zoom.xos`** | **Zoomのツールチップ（ヒント）の遅延時間を設定する** (例: 100ms) | `defaults write us.zoom.xos NSInitialToolTipDelay -int 100` |
+
+### 設定の適用
+
+各アプリケーションの設定は、その**アプリケーションの再起動**が必要です。
+
+```bash
+# SystemUIServerの設定変更を反映
+killall SystemUIServer
+```
